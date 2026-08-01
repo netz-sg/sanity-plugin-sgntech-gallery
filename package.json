@@ -1,6 +1,6 @@
 {
   "name": "sanity-plugin-sgntech-gallery",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Image galleries as a Portable Text block for Sanity Studio — grid or carousel, fed from the Sanity Media Library, with a design-agnostic React renderer.",
   "keywords": [
     "carousel",
