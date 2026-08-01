@@ -11,6 +11,8 @@
  */
 
 export {Gallery, type GalleryProps} from './render/Gallery'
+export {Lightbox, type LightboxProps} from './render/Lightbox'
+export {canStep, clampIndex, stepIndex} from './lib/navigation'
 export {
   createGalleryPortableTextComponents,
   GalleryBlock,

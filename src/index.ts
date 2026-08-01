@@ -57,6 +57,8 @@ export const gallery = definePlugin<GalleryConfig | void>((config) => {
 
 export {createGalleryType, type GalleryTypeOptions, type MediaLibraryFilter} from './schema/gallery'
 export {Gallery, type GalleryProps} from './render/Gallery'
+export {Lightbox, type LightboxProps} from './render/Lightbox'
+export {canStep, clampIndex, stepIndex} from './lib/navigation'
 export {
   createGalleryPortableTextComponents,
   GalleryBlock,

@@ -21,7 +21,8 @@
 - A `gallery` block for Portable Text — several images as one block, dropped wherever they belong in the article.
 - **Images come from the Sanity Media Library.** The block uses regular `image` fields, so every asset source your Studio has is available. Set `disableNew: true` to hide the upload UI and force editors to pick from the library.
 - Alternative text, caption and credit **per image** — the caption is rendered underneath each slide, with the credit next to it.
-- Two layouts: **grid** (1–6 columns) and **carousel** (scroll-snapping, with previous/next buttons).
+- Two layouts: **grid** (1–6 columns) and **carousel** — one image at a time, stepped through with arrows and dot indicators underneath.
+- **Lightbox**: clicking an image opens it full screen, with arrows, a counter, keyboard navigation and Escape to close. Built on the native `<dialog>`, so focus handling comes from the browser.
 - `sanity-plugin-sgntech-gallery/render` — a React renderer and a `@portabletext/react` mapping. That entry point does **not** import `sanity`, so your app bundle stays clean.
 - **Design-agnostic markup.** The stylesheet only handles structure — no colours, no fonts, no shadows. Everything inherits from your page, and every value worth changing is a CSS custom property. The block looks like part of your design without a single override.
 
@@ -210,17 +211,22 @@ const builder = imageUrlBuilder(client)
 
 ### Props
 
-| Prop                 | Default        | Purpose                                       |
-| -------------------- | -------------- | --------------------------------------------- |
-| `value`              | —              | The gallery value from Sanity                 |
-| `layout` / `columns` | from the value | Override what the editor picked               |
-| `showCaptions`       | `true`         | Render captions underneath each image         |
-| `controls`           | `true`         | Previous/next buttons in the carousel         |
-| `resolveImageUrl`    | —              | Build image URLs yourself                     |
-| `renderImage`        | —              | Replace the `<img>` element                   |
-| `sizes`, `loading`   | `lazy`         | Passed through to the image                   |
-| `injectStyles`       | `true`         | Add the structural stylesheet to the document |
-| `className`, `label` | —              | Extra class, accessible name                  |
+| Prop                 | Default           | Purpose                                                    |
+| -------------------- | ----------------- | ---------------------------------------------------------- |
+| `value`              | —                 | The gallery value from Sanity                              |
+| `layout` / `columns` | from the value    | Override what the editor picked                            |
+| `showCaptions`       | `true`            | Render captions underneath each image                      |
+| `controls`           | `true`            | Previous/next buttons in the carousel                      |
+| `indicators`         | `true`            | Dot indicators underneath the carousel                     |
+| `lightbox`           | `true`            | Open images full screen on click                           |
+| `loop`               | `false`           | Wrap around at the first and last image                    |
+| `resolveImageUrl`    | —                 | Build image URLs yourself                                  |
+| `resolveLightboxUrl` | `resolveImageUrl` | Larger URL for the lightbox                                |
+| `renderImage`        | —                 | Replace the `<img>` element                                |
+| `sizes`, `loading`   | `lazy`            | Passed through to the image                                |
+| `injectStyles`       | `true`            | Add the structural stylesheet to the document              |
+| `className`, `label` | —                 | Extra class, accessible name                               |
+| `labels`             | English           | Button texts — `previous`, `next`, `close`, `goTo`, `open` |
 
 ## Styling
 
@@ -238,14 +244,25 @@ spacing come from your page. Every selector is a single class, so your own rules
   --sgn-gallery-caption-gap: 0.5rem;
   --sgn-gallery-caption-size: 0.875em;
   --sgn-gallery-caption-opacity: 0.75;
-  --sgn-gallery-slide-width: min(100%, 34rem);
+  --sgn-gallery-slide-width: 100%; /* e.g. min(100%, 34rem) to peek at the next slide */
   --sgn-gallery-control-size: 2.25rem;
   --sgn-gallery-control-radius: 999px;
+  --sgn-gallery-dot-size: 0.5rem;
+  --sgn-gallery-dot-gap: 0.5rem;
+  --sgn-gallery-lightbox-backdrop: rgba(0, 0, 0, 0.82);
+  --sgn-gallery-lightbox-bg: transparent;
+  --sgn-gallery-lightbox-color: #fff;
+  --sgn-gallery-lightbox-padding: 2rem;
 }
 ```
 
 Class names: `sgn-gallery`, `__list` (`--grid` / `--carousel`), `__item`, `__figure`, `__image`,
-`__caption`, `__credit`, `__footer`, `__controls`, `__control`.
+`__trigger`, `__caption`, `__credit`, `__footer`, `__controls`, `__control`, `__dots`, `__dot`,
+`__lightbox`, `__lightbox-inner`, `__lightbox-image`, `__lightbox-caption`, `__lightbox-nav`,
+`__lightbox-counter`, `__lightbox-close`.
+
+The active dot carries `aria-current="true"`, so styling the current slide indicator needs no extra
+class.
 
 Prefer to own the CSS completely? Pass `injectStyles={false}` and import `galleryStyles` as a
 starting point, or write your own from scratch.
@@ -255,7 +272,11 @@ starting point, or write your own from scratch.
 - Alternative text is required by default (`requireAlt`). An empty `alt` marks an image as
   decorative, which is the correct choice for purely ornamental pictures — the plugin never falls
   back to the caption for `alt`, since that would make screen readers repeat the visible text.
-- The carousel is a keyboard-focusable scroll region, so it can be scrolled without a mouse.
+- The carousel is a keyboard-focusable scroll region, so it can be scrolled without a mouse. Arrows
+  and dots are real buttons with labels; the dots expose `aria-current`.
+- The lightbox is a native modal `<dialog>`: the browser traps focus, closes it on Escape and
+  returns focus to the image that opened it. Left/right arrow keys step through the images, and a
+  click on the backdrop closes it.
 - `prefers-reduced-motion` disables the smooth scrolling.
 - Captions use `figure`/`figcaption`, so the association is explicit.
 
