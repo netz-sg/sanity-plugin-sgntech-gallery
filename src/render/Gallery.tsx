@@ -155,10 +155,7 @@ export function Gallery(props: GalleryProps): React.JSX.Element | null {
     setActiveIndex(index)
   }, [])
 
-  const step = useCallback(
-    (delta: number) => scrollToIndex(stepIndex(activeIndex, delta, count, loop)),
-    [activeIndex, count, loop, scrollToIndex],
-  )
+  const step = (delta: number) => scrollToIndex(stepIndex(activeIndex, delta, count, loop))
 
   if (count === 0) return null
 
